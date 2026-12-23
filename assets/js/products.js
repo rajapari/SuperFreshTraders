@@ -2,14 +2,15 @@
 // id       short unique name, no spaces
 // price    a number for each currency you sell in; leave a currency out to show "[price]"
 //          currencies: INR, AED, SAR, QAR, KWD, OMR, BHD   e.g. price: { INR: 100, AED: 5 }
-// photo    file in assets/img/
+// photo    file in assets/img/ (a plain white background looks best)
+// tint     background colour behind the photo
 // The other lines are the text on the product page. Leave one empty ('') to hide it.
 const SHELVES = ['Jaggery', 'Rice fryums'];
 
 const PRODUCTS = [
   {
     id: 'jaggery-block', name: 'Pure Jaggery Block', size: '500 g', shelf: 'Jaggery',
-    price: { INR: 169 }, photo: 'jaggery-block.jpg',
+    price: { INR: 169 }, photo: 'jaggery-block.jpg', tint: '#F8DC9E',
     flipkart: 'https://www.flipkart.com/superfreshtraders-pure-jaggery-block/p/itm6f05a8055d1ec?pid=JGRHT8RAXMF355NZ',
     about: 'Sugarcane jaggery in block form, ready to eat or cook with.',
     ingredients: '100% sugarcane juice (concentrated)',
@@ -22,7 +23,7 @@ const PRODUCTS = [
   },
   {
     id: 'jaggery-powder', name: 'Pure Sugarcane Jaggery Powder', size: '500 g', shelf: 'Jaggery',
-    price: { INR: 145 }, photo: 'jaggery-powder.jpg',
+    price: { INR: 145 }, photo: 'jaggery-powder.jpg', tint: '#F2C9B4',
     flipkart: 'https://www.flipkart.com/superfreshtraders-pure-sugarcane-jaggery-powder/p/itmb65f7a7c17c02?pid=JGRHTBZMB9EGFTBN',
     about: 'Unrefined sugarcane jaggery in powder form. Also known as country sugar.',
     ingredients: '100% unrefined sugarcane juice (crystallized)',
@@ -35,7 +36,7 @@ const PRODUCTS = [
   },
   {
     id: 'killu-vathal', name: 'Rice Fritters (Killu Vathal)', size: '250 g', shelf: 'Rice fryums',
-    price: { INR: 237 }, photo: 'rice-fritters-killu-vathal.jpg',
+    price: { INR: 237 }, photo: 'rice-fritters-killu-vathal.jpg', tint: '#D5E3C3',
     flipkart: 'https://www.flipkart.com/superfreshtraders-raw-sun-dried-rice-fritters-killu-vathal-fryums/p/itm7d141de11803b?pid=FRYHTCHYDUWMGXZV',
     about: 'Raw, sun-dried rice fritters to fry at home until puffed and crisp. Vegetarian.',
     ingredients: 'Rice flour (88%), salt, green chilli, cumin seeds, asafoetida',
@@ -48,7 +49,7 @@ const PRODUCTS = [
   },
   {
     id: 'rice-fryums', name: 'Rice Fryums', size: '250 g', shelf: 'Rice fryums',
-    price: { INR: 215 }, photo: 'rice-fryums.jpg',
+    price: { INR: 215 }, photo: 'rice-fryums.jpg', tint: '#C6DDEA',
     flipkart: 'https://www.flipkart.com/superfreshtraders-raw-sun-dried-rice-fryums-fritters/p/itm2f528946c5c3b?pid=FRYHTCKQ6VSJZPUG',
     about: 'Raw, sun-dried rice fryums to fry at home until puffed and crisp. Vegetarian.',
     ingredients: 'Rice flour (88%), salt, green chilli, cumin seeds, asafoetida',

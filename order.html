@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Super Fresh Traders</title>
+  <meta name="description" content="Pay by UPI or agree payment on WhatsApp.">
+  <meta name="theme-color" content="#6E0F1B">
+  <link rel="icon" href="assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><path transform="rotate(0 50 50)" d="M50 50C30 34 32 8 50 8S70 34 50 50"/><path transform="rotate(90 50 50)" d="M50 50C30 34 32 8 50 8S70 34 50 50"/><path transform="rotate(180 50 50)" d="M50 50C30 34 32 8 50 8S70 34 50 50"/><path transform="rotate(270 50 50)" d="M50 50C30 34 32 8 50 8S70 34 50 50"/><circle cx="50" cy="24" r="3" fill="currentColor" stroke="none"/><circle cx="76" cy="50" r="3" fill="currentColor" stroke="none"/><circle cx="50" cy="76" r="3" fill="currentColor" stroke="none"/><circle cx="24" cy="50" r="3" fill="currentColor" stroke="none"/></svg><span data-config="company">Super Fresh Traders</span></a>
+    <nav aria-label="Main">
+      <a href="products.html">Shop</a>
+      <a href="offers.html">Offers</a>
+      <a href="wholesale.html">Wholesale</a>
+    </nav>
+    <button type="button" class="bag" data-bag>Bag <span data-count>0</span></button>
+  </div>
+</header>
+<main>
+<div class="wrap" style="padding-block:clamp(40px,5vw,72px) clamp(56px,8vw,112px)">
+  <h1>Checkout</h1>
+  <div id="empty" class="stack" style="margin-top:32px" hidden><p class="lead">Your bag is empty.</p><a class="button" href="products.html">See all products</a></div>
+  <div class="checkout" id="checkout" hidden>
+    <form id="order-form" novalidate>
+      <fieldset><legend>Delivery</legend>
+        <label>Your name<input name="name" autocomplete="name" aria-describedby="name-error"><small class="bad" id="name-error"></small></label>
+        <label>Address<textarea name="area" rows="3" autocomplete="street-address" aria-describedby="area-error"></textarea><small class="bad" id="area-error"></small></label>
+        <div class="pair">
+          <label>Country<select data-country></select></label>
+          <label id="pin-label">PIN code<input name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" aria-describedby="pin-error"><small class="bad" id="pin-error"></small></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Payment</legend>
+        <label class="choice"><input type="radio" name="pay" value="upi">Pay now by UPI<span id="upi-note"></span></label>
+        <label class="choice"><input type="radio" name="pay" value="chat" checked>Agree payment on WhatsApp<span>We reply with the total and how to pay.</span></label>
+        <div class="upi" id="upi" hidden>
+          <div class="qr" id="qr"></div>
+          <div>
+            <div class="copyline"><span><small>Amount</small><b id="upi-amount"></b></span><button type="button" data-copy="amount" aria-label="Copy amount">Copy</button></div>
+            <div class="copyline"><span><small>UPI ID</small><b data-config="upiId"></b></span><button type="button" data-copy="id" aria-label="Copy UPI ID">Copy</button></div>
+            <div class="copyline"><span><small>Paying to</small><b data-config="upiName"></b></span></div>
+            <div class="copyline"><span><small>Order number</small><b id="upi-ref"></b></span></div>
+          </div>
+          <div class="full"><ol>
+            <li>Scan the code with Google Pay, PhonePe, Paytm or any UPI app. Ordering on your phone? Copy the UPI ID and amount into the app.</li>
+            <li>Check that the app shows the same payee name before you enter your UPI PIN.</li>
+            <li>Come back here and send us the order.</li>
+          </ol></div>
+          <a class="button full" id="upi-open" hidden>Open my UPI app</a>
+          <p class="full note" id="upi-extra">This amount does not include delivery. We agree that with you on WhatsApp.</p>
+          <label class="full">UPI reference number <small>(optional, 12 digits, shown in your UPI app)</small><input name="utr" inputmode="numeric" maxlength="12" autocomplete="off" aria-describedby="utr-error"><small class="bad" id="utr-error"></small></label>
+          <p class="full note">We check the payment in our account and confirm your order on WhatsApp.</p>
+        </div>
+      </fieldset>
+      <div class="stack">
+        <button class="button wide" type="submit" id="send-order">Send my order on WhatsApp</button>
+        <p id="order-status" role="status" hidden></p>
+        <button class="close" type="button" id="new-order" hidden>I have sent it, empty my bag</button>
+      </div>
+    </form>
+    <aside class="summary" aria-label="Order summary">
+      <h2>Your order</h2>
+      <div id="sum-lines"></div>
+      <div class="sum"><span>Subtotal</span><span id="sum-sub"></span></div>
+      <div class="sum"><span>Delivery</span><span id="sum-delivery"></span></div>
+      <div class="sum total"><span>Total</span><span id="sum-total"></span></div>
+    </aside>
+  </div>
+</div>
+</main>
+<footer class="site-foot dark">
+  <div class="wrap">
+    <div class="cols">
+      <div><strong>Shop</strong><a href="products.html">All products</a><a href="offers.html">Offers</a><a href="wholesale.html">Wholesale and contact</a><a data-store="flipkart">Flipkart</a></div>
+      <div><strong>Contact</strong><span>WhatsApp <b data-config="whatsapp">[business number]</b></span><span data-config="email">[email address]</span><span data-config="address">[Office address]</span></div>
+      <div><strong>Registration</strong><span>FSSAI licence <b data-config="fssai">[number]</b></span><span>GSTIN <b data-config="gstin">[number]</b></span><span>GCC trade licence <b data-config="gccLicence">[if any]</b></span></div>
+      <div><strong>Help</strong><span>[Delivery, returns and privacy pages]</span></div>
+    </div>
+    <p class="wordmark" aria-hidden="true">Super Fresh Traders</p>
+  </div>
+</footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/vendor/qrcode.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

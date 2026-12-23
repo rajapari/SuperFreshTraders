@@ -6,15 +6,19 @@
   const isLink = (v) => /^https:\/\//i.test(v || '');
 
   const COUNTRIES = {
-    'India': ['INR', '₹'], 'UAE': ['AED', 'AED'], 'Saudi Arabia': ['SAR', 'SAR'], 'Qatar': ['QAR', 'QAR'],
-    'Kuwait': ['KWD', 'KWD'], 'Oman': ['OMR', 'OMR'], 'Bahrain': ['BHD', 'BHD']
+    'India': ['INR', '₹'], 'UAE': ['AED', 'AED '], 'Saudi Arabia': ['SAR', 'SAR '], 'Qatar': ['QAR', 'QAR '],
+    'Kuwait': ['KWD', 'KWD '], 'Oman': ['OMR', 'OMR '], 'Bahrain': ['BHD', 'BHD ']
   };
 
-  // The order list is remembered in the visitor's own browser.
+  // The bag is remembered in the visitor's own browser.
   const KEY = 'order-list-v1';
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-  const state = { items: {}, country: COUNTRIES[saved.country] ? saved.country : 'India', name: String(saved.name || ''), area: String(saved.area || '') };
+  const text = (v) => (typeof v === 'string' ? v : '');
+  const state = {
+    items: {}, country: COUNTRIES[saved.country] ? saved.country : 'India',
+    name: text(saved.name), area: text(saved.area), pin: text(saved.pin), ref: text(saved.ref)
+  };
   for (const p of PRODUCTS) {
     const n = Math.floor(Number(saved.items?.[p.id]));
     if (n > 0) state.items[p.id] = Math.min(n, 999);
@@ -24,89 +28,171 @@
   // Events are queued here so an analytics service can be connected later. Nothing is sent now.
   const track = (event, data) => (window.dataLayer = window.dataLayer || []).push({ event, ...data });
 
-  const price = (p) => {
-    const [code, sign] = COUNTRIES[state.country];
-    const v = p.price?.[code];
-    return typeof v === 'number' ? `${sign} ${v.toLocaleString('en-IN')}` : `${sign} [price]`;
+  // Prices
+  const money = (v) => {
+    const sign = COUNTRIES[state.country][1];
+    return typeof v === 'number' ? sign + v.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : `${sign}[price]`;
   };
-  const photo = (p) => `assets/img/${encodeURI(p.photo)}`;
+  const unit = (p) => p.price?.[COUNTRIES[state.country][0]];
+  const inBag = () => PRODUCTS.filter((p) => state.items[p.id]);
+  const lineTotal = (p) => (typeof unit(p) === 'number' ? unit(p) * state.items[p.id] : undefined);
+  const subtotal = () => inBag().reduce((sum, p) => (sum === undefined || lineTotal(p) === undefined ? undefined : sum + lineTotal(p)), 0);
+  const delivery = () => (state.country === 'India' && typeof CONFIG.deliveryCharge === 'number' ? CONFIG.deliveryCharge : undefined);
+  const total = () => { const s = subtotal(); return s === undefined ? undefined : s + (delivery() || 0); };
+  const deliveryText = () => (delivery() === undefined ? 'Agreed on WhatsApp' : delivery() ? money(delivery()) : 'Free');
 
-  const say = (box, text) => { if (box) { box.textContent = text; box.hidden = false; } };
-  const whatsapp = (text, box) => {
+  const photo = (p) => `assets/img/${encodeURI(p.photo)}`;
+  const tint = (p) => `--tint:${esc(p.tint || '#EEE8E6')}`;
+
+  const say = (box, words) => { if (box) { box.textContent = words; box.hidden = false; } };
+  const whatsapp = (words, box) => {
     const number = CONFIG.whatsapp.replace(/\D/g, '');
     if (!number) return say(box, 'Nothing was sent: add your WhatsApp number in assets/js/config.js first.');
-    const link = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
-    if (!window.open(link, '_blank', 'noopener')) say(box, 'WhatsApp should open in a new tab.');
+    window.open(`https://wa.me/${number}?text=${encodeURIComponent(words)}`, '_blank', 'noopener');
+    say(box, 'WhatsApp opens with your message written. Press Send there to finish.');
   };
 
   // Business details from config.js
-  const blanks = { company: '[Company name]', whatsapp: '[business number]', email: '[email address]', address: '[Office address]', gstin: '[number]', fssai: '[number]', gccLicence: '[if any]', gccMarketplaceName: '[GCC marketplace]' };
+  const blanks = { company: '[Company name]', whatsapp: '[business number]', email: '[email address]', address: '[Office address]', gstin: '[number]', fssai: '[number]', gccLicence: '[if any]', upiId: '[your UPI ID]', upiName: '[payee name]' };
   for (const el of $$('[data-config]')) {
     const k = el.dataset.config, v = CONFIG[k];
     el.textContent = v ? (k === 'whatsapp' ? '+' + v.replace(/\D/g, '') : v) : blanks[k];
   }
-  document.title = document.title.replace('[Company name]', CONFIG.company || '[Company name]');
   for (const el of $$('[data-store]')) {
-    if (isLink(CONFIG[el.dataset.store])) {
-      el.href = CONFIG[el.dataset.store]; el.target = '_blank'; el.rel = 'noopener';
-      $('[data-hint]', el)?.remove();
-      el.addEventListener('click', () => track('marketplace_click', { store: el.dataset.store }));
-    }
+    const link = CONFIG[el.dataset.store];
+    if (!isLink(link)) { el.hidden = true; continue; }
+    el.href = link; el.target = '_blank'; el.rel = 'noopener';
+    el.addEventListener('click', () => track('marketplace_click', { store: el.dataset.store }));
   }
 
-  // Order list
-  const lines = () => PRODUCTS.filter((p) => state.items[p.id]).map((p) => `${state.items[p.id]} × ${p.name}, ${p.size}`);
-  const message = () => ['Hello, I would like to order:', ...lines(),
-    `Deliver to: ${state.area.trim() ? state.area.trim() + ', ' : ''}${state.country}`,
-    ...(state.name.trim() ? [`Name: ${state.name.trim()}`] : [])].join('\n');
+  // Bag
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="bag" aria-labelledby="bag-title">
+    <header><h2 id="bag-title">Your bag</h2><button type="button" class="close" data-close>Close</button></header>
+    <div id="bag-lines"></div>
+    <footer id="bag-foot"><div class="sum total"><span>Subtotal</span><span id="bag-total"></span></div>
+    <p class="note" id="bag-delivery"></p><a class="button wide" href="order.html">Check out</a></footer></dialog>`);
+  const bag = $('#bag');
+  bag.addEventListener('click', (e) => { if (e.target === bag || e.target.closest('[data-close]')) bag.close(); });
+
   const change = (id, by) => {
     const n = Math.min(999, Math.max(0, (state.items[id] || 0) + by));
     if (n) state.items[id] = n; else delete state.items[id];
     if (by > 0) track('add_to_order', { product: id });
     save(); draw();
   };
+  const stepper = (p) => {
+    const label = esc(`${p.name}, ${p.size}`), id = esc(p.id);
+    return `<div class="stepper"><button type="button" data-id="${id}" data-by="-1" aria-label="One less ${label}">−</button><strong>${state.items[p.id]}</strong><button type="button" data-id="${id}" data-by="1" aria-label="One more ${label}">+</button></div>`;
+  };
+  const controls = (p) => (state.items[p.id] ? stepper(p)
+    : `<button type="button" class="add" data-id="${esc(p.id)}" data-by="1" aria-label="Add ${esc(`${p.name}, ${p.size}`)} to bag">Add to bag</button>`);
+  const card = (p) => {
+    const href = `product.html?id=${encodeURIComponent(p.id)}`;
+    return `<article class="card" style="${tint(p)}"><a class="shot" href="${href}" tabindex="-1" aria-hidden="true"><img src="${esc(photo(p))}" alt=""></a>
+      <div class="info"><a class="name" href="${href}">${esc(p.name)}</a><span>${esc(p.size)}</span><div class="buy"><strong>${esc(money(unit(p)))}</strong>${controls(p)}</div></div></article>`;
+  };
+  const item = (p) => `<div class="item" style="${tint(p)}"><div class="pic"><img src="${esc(photo(p))}" alt=""></div><div><b>${esc(p.name)}</b><span class="note">${esc(p.size)}</span><br>${stepper(p)}</div><strong>${esc(money(lineTotal(p)))}</strong></div>`;
 
-  const controls = (p) => {
-    const n = state.items[p.id] || 0, label = esc(`${p.name}, ${p.size}`), id = esc(p.id);
-    return n
-      ? `<div class="stepper"><button type="button" data-id="${id}" data-by="-1" aria-label="One less ${label}">−</button><strong>${n}</strong><button type="button" data-id="${id}" data-by="1" aria-label="One more ${label}">+</button></div>`
-      : `<button type="button" class="add" data-id="${id}" data-by="1" aria-label="Add ${label} to order">Add to order</button>`;
+  // UPI payment. A web page cannot see whether money arrived, so nothing here ever says "paid".
+  const upiId = text(CONFIG.upiId).trim(), upiName = text(CONFIG.upiName).trim();
+  const upiReady = /^[\w.-]{2,}@[a-z][a-z0-9.-]*$/i.test(upiId) && !!upiName;
+  const upiPossible = () => upiReady && state.country === 'India' && total() > 0;
+  const orderRef = () => {
+    if (!state.ref) {
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      state.ref = 'SFT' + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => letters[n % 32]).join('');
+      save();
+    }
+    return state.ref;
+  };
+  const upiLink = () => {
+    const q = { pn: upiName, am: total().toFixed(2), cu: 'INR', tn: `Order ${orderRef()}`, ...(CONFIG.upiBusiness ? { tr: orderRef() } : {}) };
+    return `upi://pay?pa=${upiId}&` + Object.entries(q).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   };
 
-  const grid = $('#products'), find = $('#find'), shelves = $('#shelves'), panel = $('#order'), one = $('#product-controls');
+  const grid = $('#products'), find = $('#find'), shelves = $('#shelves'), featured = $('#featured'), one = $('#product-controls'), form = $('#order-form');
   let shelf = 'All';
   const fromHash = () => { const s = decodeURIComponent(location.hash.slice(1)).replace(/-/g, ' '); shelf = SHELVES.find((x) => x.toLowerCase() === s) || shelf; };
   const current = one && (PRODUCTS.find((p) => p.id === new URLSearchParams(location.search).get('id')) || PRODUCTS[0]);
+  const payment = () => (form && upiPossible() && form.elements.pay.value === 'upi' ? 'upi' : 'chat');
 
   function draw() {
     const count = Object.values(state.items).reduce((a, b) => a + b, 0);
-    for (const el of $$('[data-count]')) el.textContent = count ? ` (${count})` : '';
+    for (const el of $$('[data-count]')) el.textContent = count;
+    $('#bag-lines').innerHTML = count ? inBag().map(item).join('') : '<p style="padding-block:24px">Your bag is empty.</p><a class="button" href="products.html">See all products</a>';
+    $('#bag-foot').hidden = !count;
+    $('#bag-total').textContent = money(subtotal());
+    $('#bag-delivery').textContent = `Delivery: ${deliveryText().toLowerCase().replace('whatsapp', 'WhatsApp')}`;
+    if (featured) featured.innerHTML = PRODUCTS.slice(0, 4).map(card).join('');
     if (grid) {
       const q = find.value.trim().toLowerCase();
-      const list = PRODUCTS.filter((p) => (shelf === 'All' || p.shelf === shelf) && `${p.name} ${p.shelf}`.toLowerCase().includes(q));
-      grid.innerHTML = list.map((p) => `<article class="card"><img src="${esc(photo(p))}" alt="" width="98" height="130"><div><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a><span>${esc(p.size)}</span><strong>${esc(price(p))}</strong>${controls(p)}</div></article>`).join('')
+      grid.innerHTML = PRODUCTS.filter((p) => (shelf === 'All' || p.shelf === shelf) && `${p.name} ${p.shelf}`.toLowerCase().includes(q)).map(card).join('')
         || '<p>Nothing matches. Clear the search or choose All.</p>';
       shelves.innerHTML = ['All', ...SHELVES].map((s) => `<button type="button" aria-pressed="${s === shelf}" data-shelf="${esc(s)}">${esc(s)}</button>`).join('');
     }
-    if (panel) {
-      $('#has-order').hidden = !count;
-      $('#no-order').hidden = !!count;
-      $('#message').textContent = message();
-      $('#india-only').hidden = state.country !== 'India';
-      $('#order-status').hidden = true;
-    }
-    if (one) { one.innerHTML = controls(current); $('#p-price').textContent = price(current); }
+    if (one) { one.innerHTML = controls(current); $('#p-price').textContent = money(unit(current)); }
+    if (form) drawCheckout(count);
   }
 
-  document.addEventListener('click', (e) => {
+  function drawCheckout(count) {
+    $('#checkout').hidden = !count;
+    $('#empty').hidden = !!count;
+    if (!count) return;
+    $('#sum-lines').innerHTML = inBag().map(item).join('');
+    $('#sum-sub').textContent = money(subtotal());
+    $('#sum-delivery').textContent = deliveryText();
+    $('#sum-total').textContent = money(total());
+    $('#pin-label').hidden = state.country !== 'India';
+    const can = upiPossible(), upi = form.elements.pay[0];
+    upi.disabled = !can;
+    if (!can) form.elements.pay[1].checked = true;
+    $('#upi-note').textContent = !upiReady ? 'Switched off until [your UPI ID] is added.'
+      : state.country !== 'India' ? 'Only for orders delivered in India.' : 'Google Pay, PhonePe, Paytm, BHIM or any other UPI app.';
+    const paying = payment() === 'upi';
+    $('#upi').hidden = !paying;
+    if (paying) {
+      const qr = qrcode(0, 'M');
+      qr.addData(upiLink()); qr.make();
+      $('#qr').innerHTML = qr.createSvgTag({ scalable: true, margin: 8 });
+      $('#qr svg').setAttribute('aria-label', 'UPI QR code for this order');
+      $('#upi-amount').textContent = money(total());
+      $('#upi-ref').textContent = orderRef();
+      $('#upi-open').hidden = !(CONFIG.upiBusiness && matchMedia('(pointer:coarse)').matches);
+      $('#upi-open').href = upiLink();
+      $('#upi-extra').hidden = delivery() !== undefined;
+    }
+    $('#send-order').textContent = paying ? 'I have paid, send my order' : 'Send my order on WhatsApp';
+  }
+
+  const message = () => {
+    const paying = payment() === 'upi', utr = form.elements.utr.value.trim();
+    return [
+      `Hello, I would like to order (${orderRef()}):`,
+      ...inBag().map((p) => `${state.items[p.id]} × ${p.name}, ${p.size}: ${money(lineTotal(p))}`),
+      `Delivery: ${deliveryText()}`,
+      `Total: ${money(total())}${delivery() === undefined ? ' plus delivery' : ''}`,
+      '',
+      `Name: ${state.name.trim()}`,
+      `Deliver to: ${[state.area.trim(), state.country === 'India' ? state.pin.trim() : '', state.country].filter(Boolean).join(', ')}`,
+      paying ? `Payment: I sent ${money(total())} by UPI${utr ? `, UPI reference ${utr}` : ''}. Please check and confirm.` : 'Payment: please tell me how to pay.'
+    ].join('\n');
+  };
+
+  document.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-bag]')) { bag.showModal(); return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.by) {
-      const { id, by } = b.dataset;
+      const { id, by } = b.dataset, home = b.closest('#bag-lines,#sum-lines,#featured,#products,#product-controls');
       change(id, Number(by));
-      const again = $$('[data-id]').filter((x) => x.dataset.id === id);
+      const again = $$('[data-id]', home || document).filter((x) => x.dataset.id === id);
       (again.find((x) => x.dataset.by === by) || again[0])?.focus();
     }
     if (b.dataset.shelf) { shelf = b.dataset.shelf; draw(); $$('[data-shelf]').find((x) => x.dataset.shelf === shelf)?.focus(); }
+    if (b.dataset.copy) {
+      const words = b.dataset.copy === 'id' ? upiId : total().toFixed(2);
+      try { await navigator.clipboard.writeText(words); b.textContent = 'Copied'; } catch { b.textContent = 'Press and hold to copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+    }
   });
 
   for (const select of $$('[data-country]')) {
@@ -115,27 +201,57 @@
     select.addEventListener('change', () => { state.country = select.value; save(); draw(); });
   }
   if (grid) { fromHash(); find.addEventListener('input', draw); window.addEventListener('hashchange', () => { fromHash(); draw(); }); }
-  if (panel) {
-    for (const k of ['name', 'area']) {
-      const input = $(`#order-${k}`);
-      input.value = state[k];
-      input.addEventListener('input', () => { state[k] = input.value; save(); draw(); });
+
+  if (form) {
+    const need = {
+      name: [() => state.name.trim(), 'Enter your name.'],
+      area: [() => state.area.trim(), 'Enter your delivery address.'],
+      pin: [() => state.country !== 'India' || /^[1-9]\d{5}$/.test(state.pin.trim()), 'Enter the 6-digit PIN code.'],
+      utr: [() => payment() !== 'upi' || /^(\d{12})?$/.test(form.elements.utr.value.trim()), 'A UPI reference has 12 digits. Leave it empty if you cannot find it.']
+    };
+    const check = (k) => {
+      const ok = !!need[k][0](), input = form.elements[k];
+      input.setAttribute('aria-invalid', !ok);
+      $(`#${k}-error`).textContent = ok ? '' : need[k][1];
+      return ok;
+    };
+    for (const k of ['name', 'area', 'pin']) {
+      form.elements[k].value = state[k];
+      form.elements[k].addEventListener('input', () => { state[k] = form.elements[k].value; save(); });
     }
-    $('#send-order').addEventListener('click', () => { track('whatsapp_order', { country: state.country }); whatsapp(message(), $('#order-status')); });
+    for (const k of Object.keys(need)) form.elements[k].addEventListener('input', () => { if (form.elements[k].getAttribute('aria-invalid') === 'true') check(k); });
+    for (const r of form.elements.pay) r.addEventListener('change', draw);
+    if (upiPossible()) form.elements.pay[0].checked = true;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const wrong = Object.keys(need).filter((k) => !check(k));
+      if (wrong.length) return form.elements[wrong[0]].focus();
+      track('whatsapp_order', { country: state.country, payment: payment() });
+      whatsapp(message(), $('#order-status'));
+      $('#new-order').hidden = false;
+    });
+    $('#new-order').addEventListener('click', () => {
+      state.items = {}; state.ref = ''; form.elements.utr.value = '';
+      $('#order-status').hidden = true; $('#new-order').hidden = true;
+      save(); draw();
+    });
   }
+
   if (one) {
     const p = current;
-    document.title = `${p.name} | ${CONFIG.company || '[Company name]'}`;
+    document.title = `${p.name} | ${CONFIG.company}`;
+    $('.detail').style.setProperty('--tint', p.tint || '#EEE8E6');
     $('#p-name').textContent = p.name;
     $('#p-about').textContent = p.about || '';
     $('#p-photo').src = photo(p); $('#p-photo').alt = p.name;
     const label = { 'p-size': p.size, 'p-ingredients': p.ingredients, 'p-use': p.use, 'p-storage': p.storage, 'p-nutrition': p.nutrition, 'p-best': p.bestBefore, 'p-origin': p.origin, 'p-packer': p.packer };
     for (const [id, v] of Object.entries(label)) { $('#' + id).textContent = v || ''; $('#' + id).parentElement.hidden = !v; }
+    $('#p-pack').textContent = p.size;
     const link = isLink(p.flipkart) ? p.flipkart : isLink(CONFIG.flipkart) ? CONFIG.flipkart : '';
     if (link) { const a = $('#p-flipkart'); a.href = link; a.hidden = false; a.addEventListener('click', () => track('marketplace_click', { store: 'flipkart', product: p.id })); }
   }
+  for (const el of $$('[data-if-upi]')) el.hidden = (el.dataset.ifUpi === 'on') !== upiReady;
   draw();
-  if (panel && location.hash === '#order') panel.scrollIntoView();
 
   // Forms open a ready-written WhatsApp message; the website itself stores nothing.
   $('#trade-form')?.addEventListener('submit', (e) => {
