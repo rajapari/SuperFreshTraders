@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product | Super Fresh Traders</title>
+  <meta name="description" content="Product details, pack size and price.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-config="company">Super Fresh Traders</a>
+    <nav aria-label="Main">
+      <a href="products.html">Products</a>
+      <a href="offers.html">Offers</a>
+      <a href="wholesale.html">Wholesale and contact</a>
+      <a href="products.html#order">Your order<span data-count></span></a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="band gold"><div class="wrap two">
+  <div class="photo"><img id="p-photo" src="assets/img/jaggery-block.jpg" alt=""></div>
+  <div class="stack">
+    <a class="link" href="products.html">Back to products</a>
+    <h1 id="p-name">[Product name]</h1>
+    <p class="lead" id="p-about"></p>
+    <label>Deliver to<select id="country" data-country></select></label>
+    <p class="price" id="p-price"></p>
+    <div class="row"><div id="product-controls"></div><a class="button white" href="products.html#order">See your order<span data-count></span></a><a class="button white" id="p-flipkart" target="_blank" rel="noopener" hidden>Buy on Flipkart</a></div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap two top">
+  <div class="stack"><h2>On the label</h2><table><tbody>
+    <tr><th scope="row">Net quantity</th><td id="p-size"></td></tr>
+    <tr><th scope="row">Ingredients</th><td id="p-ingredients"></td></tr>
+    <tr><th scope="row">How to use</th><td id="p-use"></td></tr>
+    <tr><th scope="row">Storage</th><td id="p-storage"></td></tr>
+    <tr><th scope="row">Nutrition per 100 g</th><td id="p-nutrition"></td></tr>
+    <tr><th scope="row">Best before</th><td id="p-best"></td></tr>
+    <tr><th scope="row">Country of origin</th><td id="p-origin"></td></tr>
+    <tr><th scope="row">Made and packed by</th><td id="p-packer"></td></tr>
+  </tbody></table></div>
+  <div class="stack"><h2>Before you order</h2><dl>
+    <dt>Where do you deliver?</dt><dd>[Cities in India and countries in the GCC]</dd>
+    <dt>How do I pay?</dt><dd>[UPI, bank transfer, cash on delivery or card]</dd>
+    <dt>Can I return it?</dt><dd>[Your return rule for damaged or wrong items]</dd>
+    <dt>Is there a bulk price?</dt><dd><a href="wholesale.html">Ask for a trade price</a>.</dd>
+  </dl></div>
+</div></section>
+</main>
+<footer class="site-foot dark">
+  <div class="wrap">
+    <div><strong class="brand"><span data-config="company">Super Fresh Traders</span></strong><span>Jaggery and rice fryums from Chennai.</span></div>
+    <div><strong>Contact</strong><span>WhatsApp: <b data-config="whatsapp">[business number]</b></span><span>Email: <b data-config="email">[email address]</b></span><span data-config="address">[Office address]</span></div>
+    <div><strong>Registration</strong><span>GSTIN: <b data-config="gstin">[number]</b></span><span>FSSAI licence: <b data-config="fssai">[number]</b></span><span>GCC trade licence: <b data-config="gccLicence">[if any]</b></span></div>
+    <div><strong>More</strong><span>[Delivery, returns and privacy pages]</span></div>
+  </div>
+</footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

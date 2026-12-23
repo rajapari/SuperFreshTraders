@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products | Super Fresh Traders</title>
+  <meta name="description" content="Choose products and send your order list on WhatsApp.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-config="company">Super Fresh Traders</a>
+    <nav aria-label="Main">
+      <a href="products.html" aria-current="page">Products</a>
+      <a href="offers.html">Offers</a>
+      <a href="wholesale.html">Wholesale and contact</a>
+      <a href="products.html#order">Your order<span data-count></span></a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap band">
+  <div class="spread">
+    <h1>Products</h1>
+    <div class="tools"><label>Search<input id="find" type="search"></label><label>Deliver to<select id="country" data-country></select></label></div>
+  </div>
+  <div class="pills" id="shelves"></div>
+  <div class="shop">
+    <div>
+      <div class="cards" id="products"></div>
+    </div>
+    <aside class="order dark" id="order" aria-label="Your order">
+      <h2>Your order</h2>
+      <div id="has-order" hidden>
+        <label>Your name<input id="order-name" autocomplete="name"></label>
+        <label>Delivery area<input id="order-area"></label>
+        <div><strong>Your message to us</strong><div id="message"></div></div>
+        <button class="button gold" type="button" id="send-order">Send on WhatsApp</button>
+        <p id="order-status" role="status" hidden></p>
+      </div>
+      <p id="no-order">Add a product to start your list.</p>
+      <p id="india-only">In India you can also buy on <a data-store="flipkart">Flipkart<span data-hint> [store link]</span></a>.</p>
+    </aside>
+  </div>
+</div>
+</main>
+<footer class="site-foot dark">
+  <div class="wrap">
+    <div><strong class="brand"><span data-config="company">Super Fresh Traders</span></strong><span>Jaggery and rice fryums from Chennai.</span></div>
+    <div><strong>Contact</strong><span>WhatsApp: <b data-config="whatsapp">[business number]</b></span><span>Email: <b data-config="email">[email address]</b></span><span data-config="address">[Office address]</span></div>
+    <div><strong>Registration</strong><span>GSTIN: <b data-config="gstin">[number]</b></span><span>FSSAI licence: <b data-config="fssai">[number]</b></span><span>GCC trade licence: <b data-config="gccLicence">[if any]</b></span></div>
+    <div><strong>More</strong><span>[Delivery, returns and privacy pages]</span></div>
+  </div>
+</footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
