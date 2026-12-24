@@ -176,6 +176,8 @@ legend{font:700 28px/1.1 var(--display);letter-spacing:-.02em;padding:0;margin-b
 .summary .item .stepper{background:#fff}
 .bad{color:#A3121F;font-weight:600}
 input[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid #A3121F}
+.tick{display:flex;align-items:center;gap:12px;font-weight:400;cursor:pointer}
+.tick input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--main);flex:none}
 
 /* Offers and wholesale */
 .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}

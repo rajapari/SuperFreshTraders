@@ -32,8 +32,10 @@
     <h2>Ask for a trade price</h2>
     <label>Business name<input name="business" autocomplete="organization" required></label>
     <label>Country<select name="country"><option>India</option><option>UAE</option><option>Saudi Arabia</option><option>Qatar</option><option>Kuwait</option><option>Oman</option><option>Bahrain</option></select></label>
+    <label>WhatsApp number<input name="phone" type="tel" autocomplete="tel" minlength="7" required></label>
     <label>Products and quantity each month<textarea name="need" rows="4" required></textarea></label>
     <button class="button" type="submit">Send on WhatsApp</button>
+    <p class="note">We keep these details so we can reply.</p>
     <p id="trade-status" role="status" hidden></p>
   </form>
 </div></section>

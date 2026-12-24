@@ -1,6 +1,7 @@
 YOUR WEBSITE FILES
 
 To see the website: double-click index.html. No installation is needed.
+The owner dashboard needs the server, so it works on your live website (see below).
 
 What to change first
   assets/js/config.js     Company name, WhatsApp number, UPI ID, delivery charge,
@@ -16,6 +17,7 @@ Pages
   product.html     One product (opens from the products page)
   offers.html      Offers and promotions
   wholesale.html   Trade enquiries, about and contact
+  dashboard.html   Owner sign in and dashboard. It is not linked from the website: bookmark it
   owner/           For you only: product-details.xlsx (everything on your Flipkart
                    listings) and an analytics example with made-up figures.
                    Do not upload this folder:
@@ -25,7 +27,24 @@ Good to know
   Text in [square brackets] is a blank for you to fill in.
   The WhatsApp buttons work once the number is in config.js. They open a chat with
   the message already written; the customer still presses Send in WhatsApp.
-  No analytics service is connected.
+  Visits are counted on your dashboard without cookies or personal details. No outside
+  analytics service is connected.
+
+Owner dashboard (needs the website linked to GitHub in Netlify, not uploaded by hand)
+  1. In Netlify open Project configuration, Environment variables, and add
+     OWNER_PASSWORD with a password of 12 characters or more. Mark it as secret.
+     Never write the password in these files.
+  2. Deploy again, then open yourwebsite/dashboard.html and sign in.
+  Changing OWNER_PASSWORD and deploying again signs out every device.
+  Orders and customer details are kept in your Netlify account (Netlify Blobs). Use
+  "Download a backup" on the Sales page every week.
+  Orders from Flipkart are not collected automatically: add them with "Add order".
+
+For a developer
+  npm install, then: npm test      checks the server
+                     npm run preview                  website and dashboard on this computer
+                     npm run preview -- --sample      the same with made-up orders
+  The build copies only the .html files and assets/ to dist/. Nothing else is published.
 
 UPI payment
   It stays off until upiId and upiName are filled in assets/js/config.js.

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Owner dashboard | Super Fresh Traders</title>
+  <meta name="theme-color" content="#6E0F1B">
+  <link rel="icon" href="assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<main id="login" class="login dark" hidden>
+  <form id="login-form" class="panel">
+    <h1>Owner sign in</h1>
+    <input type="text" name="username" value="owner" autocomplete="username" hidden>
+    <label>Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+    <label class="tick"><input type="checkbox" id="show-password">Show password</label>
+    <p class="bad" id="login-error" role="alert" hidden></p>
+    <button class="button wide" type="submit">Sign in</button>
+    <a class="link" href="index.html">Back to the website</a>
+  </form>
+</main>
+<div id="app" hidden>
+  <header class="site-head"><div class="wrap">
+    <a class="brand" href="#today">Super Fresh Traders</a>
+    <button type="button" class="small" data-act="refresh">Refresh</button>
+    <button type="button" class="small" data-act="signout">Sign out</button>
+    <button type="button" class="small strong" data-act="order-new">Add order</button>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="Dashboard"></nav></header>
+  <main class="wrap board" id="view" tabindex="-1"></main>
+</div>
+<p id="toast" role="status" hidden></p>
+<div id="tip" hidden></div>
+<dialog id="box" aria-labelledby="box-title"></dialog>
+<div id="print"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>

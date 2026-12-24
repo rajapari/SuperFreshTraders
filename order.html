@@ -29,6 +29,7 @@
     <form id="order-form" novalidate>
       <fieldset><legend>Delivery</legend>
         <label>Your name<input name="name" autocomplete="name" aria-describedby="name-error"><small class="bad" id="name-error"></small></label>
+        <label>Mobile number<input name="phone" type="tel" autocomplete="tel" aria-describedby="phone-error"><small class="bad" id="phone-error"></small></label>
         <label>Address<textarea name="area" rows="3" autocomplete="street-address" aria-describedby="area-error"></textarea><small class="bad" id="area-error"></small></label>
         <div class="pair">
           <label>Country<select data-country></select></label>
@@ -58,6 +59,8 @@
         </div>
       </fieldset>
       <div class="stack">
+        <label class="tick"><input type="checkbox" name="offers">Send me offers on WhatsApp</label>
+        <p class="note">We keep your name, number, address and order so we can deliver it and help you later.</p>
         <button class="button wide" type="submit" id="send-order">Send my order on WhatsApp</button>
         <p id="order-status" role="status" hidden></p>
         <button class="close" type="button" id="new-order" hidden>I have sent it, empty my bag</button>

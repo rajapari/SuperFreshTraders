@@ -1,2 +1,11 @@
 # Private notes and the unprotected analytics example: never publish
 owner/
+
+
+# Made by the tools, not by hand
+node_modules/
+dist/
+.preview/
+.netlify/
+.env
+netlify/lib/catalog.mjs

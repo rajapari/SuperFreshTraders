@@ -14,7 +14,7 @@
   const KEY = 'order-list-v1';
   const text = (v) => (typeof v === 'string' ? v : '');
   const digits = (v) => v.replace(/[\s-]/g, ''); // people type "600 088"
-  const state = { items: {}, country: 'India', name: '', area: '', pin: '', ref: '' };
+  const state = { items: {}, country: 'India', name: '', phone: '', area: '', pin: '', ref: '', offers: false };
   const load = () => {
     let saved;
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return; }
@@ -24,12 +24,30 @@
       if (n > 0) state.items[p.id] = Math.min(n, 999);
     }
     state.country = COUNTRIES[saved.country] ? saved.country : 'India';
-    for (const k of ['name', 'area', 'pin', 'ref']) state[k] = text(saved[k]);
+    for (const k of ['name', 'phone', 'area', 'pin', 'ref']) state[k] = text(saved[k]);
+    state.offers = saved.offers === true;
   };
   load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
-  // Events are queued here so an analytics service can be connected later. Nothing is sent now.
+  // Orders, enquiries and visit counts go to the owner's dashboard. WhatsApp still works if this fails.
+  const post = (path, body) => { if (location.protocol.startsWith('http')) fetch(`/api/${path}`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {}); };
+  // Each step counts once per browser tab, without cookies or personal details. The owner's own device is not counted.
+  const count = (step, detail = '-') => {
+    try {
+      const k = `seen:${step}:${step === 'visit' ? '' : detail}`;
+      if (localStorage.getItem('owner-device') || sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, '1');
+    } catch { return; }
+    post('event', { step, detail });
+  };
+  const source = () => {
+    const named = new URLSearchParams(location.search).get('utm_source');
+    if (named) return named.toLowerCase();
+    try { const host = new URL(document.referrer).hostname.replace(/^www\./, ''); return host === location.hostname.replace(/^www\./, '') ? 'direct' : host; } catch { return 'direct'; }
+  };
+
+  // Events are also queued here so an analytics service can be connected later.
   const track = (event, data) => (window.dataLayer = window.dataLayer || []).push({ event, ...data });
 
   // Prices
@@ -67,7 +85,7 @@
     const link = CONFIG[el.dataset.store];
     if (!isLink(link)) { el.hidden = true; continue; }
     el.href = link; el.target = '_blank'; el.rel = 'noopener';
-    el.addEventListener('click', () => track('marketplace_click', { store: el.dataset.store }));
+    el.addEventListener('click', () => { track('marketplace_click', { store: el.dataset.store }); if (el.dataset.store === 'flipkart') count('flipkart'); });
   }
 
   // Bag
@@ -82,7 +100,7 @@
   const change = (id, by) => {
     const n = Math.min(999, Math.max(0, (state.items[id] || 0) + by));
     if (n) state.items[id] = n; else delete state.items[id];
-    if (by > 0) track('add_to_order', { product: id });
+    if (by > 0) { track('add_to_order', { product: id }); count('bag', id); }
     save(); draw();
   };
   const stepper = (p) => {
@@ -127,10 +145,10 @@
   const payment = () => (form && upiPossible() && form.elements.pay.value === 'upi' ? 'upi' : 'chat');
 
   function draw() {
-    const count = Object.values(state.items).reduce((a, b) => a + b, 0);
-    for (const el of $$('[data-count]')) el.textContent = count;
-    $('#bag-lines').innerHTML = count ? inBag().map(item).join('') : '<p style="padding-block:24px">Your bag is empty.</p><a class="button" href="products.html">See all products</a>';
-    $('#bag-foot').hidden = !count;
+    const packs = Object.values(state.items).reduce((a, b) => a + b, 0);
+    for (const el of $$('[data-count]')) el.textContent = packs;
+    $('#bag-lines').innerHTML = packs ? inBag().map(item).join('') : '<p style="padding-block:24px">Your bag is empty.</p><a class="button" href="products.html">See all products</a>';
+    $('#bag-foot').hidden = !packs;
     $('#bag-total').textContent = money(subtotal());
     $('#bag-delivery').textContent = `Delivery: ${deliveryText().toLowerCase().replace('whatsapp', 'WhatsApp')}`;
     if (featured) featured.innerHTML = PRODUCTS.slice(0, 4).map(card).join('');
@@ -141,13 +159,13 @@
       shelves.innerHTML = ['All', ...SHELVES].map((s) => `<button type="button" aria-pressed="${s === shelf}" data-shelf="${esc(s)}">${esc(s)}</button>`).join('');
     }
     if (one) { one.innerHTML = controls(current); $('#p-price').textContent = money(unit(current)); }
-    if (form) drawCheckout(count);
+    if (form) drawCheckout(packs);
   }
 
-  function drawCheckout(count) {
-    $('#checkout').hidden = !count;
-    $('#empty').hidden = !!count;
-    if (!count) return;
+  function drawCheckout(packs) {
+    $('#checkout').hidden = !packs;
+    $('#empty').hidden = !!packs;
+    if (!packs) return;
     $('#sum-lines').innerHTML = inBag().map(item).join('');
     $('#sum-sub').textContent = money(subtotal());
     $('#sum-delivery').textContent = deliveryText();
@@ -183,6 +201,7 @@
       `Total: ${money(total())}${delivery() === undefined ? ' plus delivery' : ''}`,
       '',
       `Name: ${state.name.trim()}`,
+      `Phone: ${state.phone.trim()}`,
       `Deliver to: ${[state.area.trim(), state.country === 'India' ? digits(state.pin) : '', state.country].filter(Boolean).join(', ')}`,
       paying ? `Payment: I sent ${money(total())} by UPI${utr ? `, UPI reference ${utr}` : ''}. Please check and confirm.` : 'Payment: please tell me how to pay.'
     ].join('\n');
@@ -215,6 +234,7 @@
   if (form) {
     const need = {
       name: [() => state.name.trim(), 'Enter your name.'],
+      phone: [() => (state.country === 'India' ? /^(\+?91|0)?[6-9]\d{9}$/ : /^\+?\d{7,15}$/).test(state.phone.replace(/[\s()-]/g, '')), 'Enter your mobile number, so we can reach you about the delivery.'],
       area: [() => state.area.trim(), 'Enter your delivery address.'],
       pin: [() => state.country !== 'India' || /^[1-9]\d{5}$/.test(digits(state.pin)), 'Enter the 6-digit PIN code.'],
       utr: [() => payment() !== 'upi' || /^(\d{12})?$/.test(digits(form.elements.utr.value)), 'A UPI reference has 12 digits. Leave it empty if you cannot find it.']
@@ -225,7 +245,9 @@
       $(`#${k}-error`).textContent = ok ? '' : need[k][1];
       return ok;
     };
-    for (const k of ['name', 'area', 'pin']) {
+    form.elements.offers.checked = state.offers;
+    form.elements.offers.addEventListener('change', () => { state.offers = form.elements.offers.checked; save(); });
+    for (const k of ['name', 'phone', 'area', 'pin']) {
       form.elements[k].value = state[k];
       form.elements[k].addEventListener('input', () => { state[k] = form.elements[k].value; save(); });
     }
@@ -237,6 +259,11 @@
       if (wrong.length) return form.elements[wrong[0]].focus();
       track('whatsapp_order', { country: state.country, payment: payment() });
       $('#new-order').hidden = !whatsapp(message(), $('#order-status'));
+      count('order');
+      post('order', {
+        ref: orderRef(), name: state.name, phone: state.phone, address: state.area, pin: state.pin, country: state.country, offers: state.offers,
+        items: inBag().map((p) => ({ id: p.id, qty: state.items[p.id] })), payment: payment(), utr: form.elements.utr.value
+      });
     });
     $('#new-order').addEventListener('click', () => {
       state.items = {}; state.ref = ''; form.elements.utr.value = '';
@@ -256,7 +283,7 @@
     for (const [id, v] of Object.entries(label)) { $('#' + id).textContent = v || ''; $('#' + id).parentElement.hidden = !v; }
     $('#p-pack').textContent = p.size;
     const link = isLink(p.flipkart) ? p.flipkart : isLink(CONFIG.flipkart) ? CONFIG.flipkart : '';
-    if (link) { const a = $('#p-flipkart'); a.href = link; a.hidden = false; a.addEventListener('click', () => track('marketplace_click', { store: 'flipkart', product: p.id })); }
+    if (link) { const a = $('#p-flipkart'); a.href = link; a.hidden = false; a.addEventListener('click', () => { track('marketplace_click', { store: 'flipkart', product: p.id }); count('flipkart'); }); }
   }
   for (const el of $$('[data-if-upi]')) el.hidden = (el.dataset.ifUpi === 'on') !== upiReady;
   draw();
@@ -265,18 +292,26 @@
   const refresh = () => {
     load();
     for (const select of $$('[data-country]')) select.value = state.country;
-    if (form) for (const k of ['name', 'area', 'pin']) if (form.elements[k].value !== state[k]) form.elements[k].value = state[k];
+    if (form) {
+      for (const k of ['name', 'phone', 'area', 'pin']) if (form.elements[k].value !== state[k]) form.elements[k].value = state[k];
+      form.elements.offers.checked = state.offers;
+    }
     draw();
   };
   window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
   window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) refresh(); });
 
-  // Forms open a ready-written WhatsApp message; the website itself stores nothing.
+  count('visit', source());
+  if (one && known) count('product', known.id);
+  if (form && inBag().length) count('checkout');
+
+  // Forms open a ready-written WhatsApp message.
   $('#trade-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(e.target));
     track('trade_enquiry', { country: v.country });
-    whatsapp(`Trade enquiry\nBusiness: ${v.business}\nCountry: ${v.country}\nNeeds each month: ${v.need}`, $('#trade-status'));
+    whatsapp(`Trade enquiry\nBusiness: ${v.business}\nCountry: ${v.country}\nPhone: ${v.phone}\nNeeds each month: ${v.need}`, $('#trade-status'));
+    post('enquiry', v);
   });
   for (const b of $$('[data-message]')) b.addEventListener('click', () => { track('offer_message', { offer: b.dataset.message }); whatsapp(b.dataset.message, $('#' + b.dataset.status)); });
 }
