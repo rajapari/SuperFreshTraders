@@ -10,7 +10,7 @@ const CONFIG = {
                           // Google Pay and PhonePe often refuse that button for personal UPI IDs.
   deliveryCharge: null,   // rupees added to every order in India, e.g. 60, or 0 for free. null = agreed on WhatsApp
   email: 'superfreshtraders@gmail.com',
-  address: 'New no 34, old no 12, Shanthi Nagar main 2nd Street, Adambakkam, Chennai - 600088',
+  address: 'New no. 34, Old no. 12, Shanthi Nagar Main Road, 2nd Street, Adambakkam, Chennai - 600088',
   flipkart: 'https://www.flipkart.com/food-products/pr?sid=eat&q=SuperFreshTraders&otracker=categorytree', // a Flipkart search page; replace with your store link if you have one
   gccMarketplaceName: '', // only if you sell on a marketplace in the GCC
   gccMarketplace: '',     // full link, starting with https://
