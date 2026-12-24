@@ -17,7 +17,7 @@ Pages
   product.html     One product (opens from the products page)
   offers.html      Offers and promotions
   wholesale.html   Trade enquiries, about and contact
-  dashboard.html   Owner sign in and dashboard. It is not linked from the website: bookmark it
+  dashboard.html   Owner sign in and dashboard. Linked at the bottom of every page
   owner/           For you only: product-details.xlsx (everything on your Flipkart
                    listings) and an analytics example with made-up figures.
                    Do not upload this folder:
