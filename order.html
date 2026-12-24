@@ -32,7 +32,7 @@
         <label>Address<textarea name="area" rows="3" autocomplete="street-address" aria-describedby="area-error"></textarea><small class="bad" id="area-error"></small></label>
         <div class="pair">
           <label>Country<select data-country></select></label>
-          <label id="pin-label">PIN code<input name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" aria-describedby="pin-error"><small class="bad" id="pin-error"></small></label>
+          <label id="pin-label">PIN code<input name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="10" aria-describedby="pin-error"><small class="bad" id="pin-error"></small></label>
         </div>
       </fieldset>
       <fieldset><legend>Payment</legend>
@@ -53,7 +53,7 @@
           </ol></div>
           <a class="button full" id="upi-open" hidden>Open my UPI app</a>
           <p class="full note" id="upi-extra">This amount does not include delivery. We agree that with you on WhatsApp.</p>
-          <label class="full">UPI reference number <small>(optional, 12 digits, shown in your UPI app)</small><input name="utr" inputmode="numeric" maxlength="12" autocomplete="off" aria-describedby="utr-error"><small class="bad" id="utr-error"></small></label>
+          <label class="full">UPI reference number <small>(optional, 12 digits, shown in your UPI app)</small><input name="utr" inputmode="numeric" maxlength="20" autocomplete="off" aria-describedby="utr-error"><small class="bad" id="utr-error"></small></label>
           <p class="full note">We check the payment in our account and confirm your order on WhatsApp.</p>
         </div>
       </fieldset>

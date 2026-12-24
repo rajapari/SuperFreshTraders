@@ -12,17 +12,21 @@
 
   // The bag is remembered in the visitor's own browser.
   const KEY = 'order-list-v1';
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const text = (v) => (typeof v === 'string' ? v : '');
-  const state = {
-    items: {}, country: COUNTRIES[saved.country] ? saved.country : 'India',
-    name: text(saved.name), area: text(saved.area), pin: text(saved.pin), ref: text(saved.ref)
+  const digits = (v) => v.replace(/[\s-]/g, ''); // people type "600 088"
+  const state = { items: {}, country: 'India', name: '', area: '', pin: '', ref: '' };
+  const load = () => {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return; }
+    state.items = {};
+    for (const p of PRODUCTS) {
+      const n = Math.floor(Number(saved.items?.[p.id]));
+      if (n > 0) state.items[p.id] = Math.min(n, 999);
+    }
+    state.country = COUNTRIES[saved.country] ? saved.country : 'India';
+    for (const k of ['name', 'area', 'pin', 'ref']) state[k] = text(saved[k]);
   };
-  for (const p of PRODUCTS) {
-    const n = Math.floor(Number(saved.items?.[p.id]));
-    if (n > 0) state.items[p.id] = Math.min(n, 999);
-  }
+  load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
   // Events are queued here so an analytics service can be connected later. Nothing is sent now.
@@ -47,9 +51,10 @@
   const say = (box, words) => { if (box) { box.textContent = words; box.hidden = false; } };
   const whatsapp = (words, box) => {
     const number = CONFIG.whatsapp.replace(/\D/g, '');
-    if (!number) return say(box, 'Nothing was sent: add your WhatsApp number in assets/js/config.js first.');
+    if (!number) { say(box, 'Nothing was sent: add your WhatsApp number in assets/js/config.js first.'); return false; }
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(words)}`, '_blank', 'noopener');
     say(box, 'WhatsApp opens with your message written. Press Send there to finish.');
+    return true;
   };
 
   // Business details from config.js
@@ -112,8 +117,13 @@
 
   const grid = $('#products'), find = $('#find'), shelves = $('#shelves'), featured = $('#featured'), one = $('#product-controls'), form = $('#order-form');
   let shelf = 'All';
-  const fromHash = () => { const s = decodeURIComponent(location.hash.slice(1)).replace(/-/g, ' '); shelf = SHELVES.find((x) => x.toLowerCase() === s) || shelf; };
-  const current = one && (PRODUCTS.find((p) => p.id === new URLSearchParams(location.search).get('id')) || PRODUCTS[0]);
+  const slug = (s) => s.toLowerCase().replace(/ /g, '-');
+  const fromHash = () => { shelf = SHELVES.find((x) => [slug(x), encodeURIComponent(slug(x))].includes(location.hash.slice(1))) || 'All'; };
+  const wanted = new URLSearchParams(location.search).get('id');
+  const known = PRODUCTS.find((p) => p.id === wanted);
+  if (one && wanted && !known) location.replace('products.html'); // an old or mistyped link: never show a different product
+  const current = one && (known || PRODUCTS[0]);
+  let wantsUpi = true; // the customer's own choice, kept while UPI is unavailable for another country
   const payment = () => (form && upiPossible() && form.elements.pay.value === 'upi' ? 'upi' : 'chat');
 
   function draw() {
@@ -145,7 +155,7 @@
     $('#pin-label').hidden = state.country !== 'India';
     const can = upiPossible(), upi = form.elements.pay[0];
     upi.disabled = !can;
-    if (!can) form.elements.pay[1].checked = true;
+    form.elements.pay[can && wantsUpi ? 0 : 1].checked = true;
     $('#upi-note').textContent = !upiReady ? 'Switched off until [your UPI ID] is added.'
       : state.country !== 'India' ? 'Only for orders delivered in India.' : 'Google Pay, PhonePe, Paytm, BHIM or any other UPI app.';
     const paying = payment() === 'upi';
@@ -165,7 +175,7 @@
   }
 
   const message = () => {
-    const paying = payment() === 'upi', utr = form.elements.utr.value.trim();
+    const paying = payment() === 'upi', utr = digits(form.elements.utr.value);
     return [
       `Hello, I would like to order (${orderRef()}):`,
       ...inBag().map((p) => `${state.items[p.id]} × ${p.name}, ${p.size}: ${money(lineTotal(p))}`),
@@ -173,7 +183,7 @@
       `Total: ${money(total())}${delivery() === undefined ? ' plus delivery' : ''}`,
       '',
       `Name: ${state.name.trim()}`,
-      `Deliver to: ${[state.area.trim(), state.country === 'India' ? state.pin.trim() : '', state.country].filter(Boolean).join(', ')}`,
+      `Deliver to: ${[state.area.trim(), state.country === 'India' ? digits(state.pin) : '', state.country].filter(Boolean).join(', ')}`,
       paying ? `Payment: I sent ${money(total())} by UPI${utr ? `, UPI reference ${utr}` : ''}. Please check and confirm.` : 'Payment: please tell me how to pay.'
     ].join('\n');
   };
@@ -206,8 +216,8 @@
     const need = {
       name: [() => state.name.trim(), 'Enter your name.'],
       area: [() => state.area.trim(), 'Enter your delivery address.'],
-      pin: [() => state.country !== 'India' || /^[1-9]\d{5}$/.test(state.pin.trim()), 'Enter the 6-digit PIN code.'],
-      utr: [() => payment() !== 'upi' || /^(\d{12})?$/.test(form.elements.utr.value.trim()), 'A UPI reference has 12 digits. Leave it empty if you cannot find it.']
+      pin: [() => state.country !== 'India' || /^[1-9]\d{5}$/.test(digits(state.pin)), 'Enter the 6-digit PIN code.'],
+      utr: [() => payment() !== 'upi' || /^(\d{12})?$/.test(digits(form.elements.utr.value)), 'A UPI reference has 12 digits. Leave it empty if you cannot find it.']
     };
     const check = (k) => {
       const ok = !!need[k][0](), input = form.elements[k];
@@ -220,15 +230,13 @@
       form.elements[k].addEventListener('input', () => { state[k] = form.elements[k].value; save(); });
     }
     for (const k of Object.keys(need)) form.elements[k].addEventListener('input', () => { if (form.elements[k].getAttribute('aria-invalid') === 'true') check(k); });
-    for (const r of form.elements.pay) r.addEventListener('change', draw);
-    if (upiPossible()) form.elements.pay[0].checked = true;
+    for (const r of form.elements.pay) r.addEventListener('change', () => { wantsUpi = r.value === 'upi'; draw(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const wrong = Object.keys(need).filter((k) => !check(k));
       if (wrong.length) return form.elements[wrong[0]].focus();
       track('whatsapp_order', { country: state.country, payment: payment() });
-      whatsapp(message(), $('#order-status'));
-      $('#new-order').hidden = false;
+      $('#new-order').hidden = !whatsapp(message(), $('#order-status'));
     });
     $('#new-order').addEventListener('click', () => {
       state.items = {}; state.ref = ''; form.elements.utr.value = '';
@@ -252,6 +260,16 @@
   }
   for (const el of $$('[data-if-upi]')) el.hidden = (el.dataset.ifUpi === 'on') !== upiReady;
   draw();
+
+  // The bag can change in another tab, or on a later page before the visitor presses Back. Read it again, so it is not overwritten.
+  const refresh = () => {
+    load();
+    for (const select of $$('[data-country]')) select.value = state.country;
+    if (form) for (const k of ['name', 'area', 'pin']) if (form.elements[k].value !== state[k]) form.elements[k].value = state[k];
+    draw();
+  };
+  window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
+  window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) refresh(); });
 
   // Forms open a ready-written WhatsApp message; the website itself stores nothing.
   $('#trade-form')?.addEventListener('submit', (e) => {
