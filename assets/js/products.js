@@ -19,7 +19,7 @@ const PRODUCTS = [
     nutrition: 'Energy 383 kcal, protein 0.4 g, carbohydrate 97.0 g, fat 0.1 g, sodium 30 mg',
     bestBefore: '6 months from packing',
     origin: 'India',
-    packer: 'Super Fresh Traders, New no 34, old no 12, Shanthi Nagar main 2nd Street, Adambakkam, Chennai - 600088'
+    packer: 'Super Fresh Traders, New no. 34, Old no. 12, Shanthi Nagar Main Road, 2nd Street, Adambakkam, Chennai - 600088'
   },
   {
     id: 'jaggery-powder', name: 'Pure Sugarcane Jaggery Powder', size: '500 g', shelf: 'Jaggery',
@@ -32,7 +32,7 @@ const PRODUCTS = [
     nutrition: 'Energy 383 kcal, protein 0.4 g, carbohydrate 95.0 g, sugars 90.0 g, fat 0.1 g, sodium 30 mg',
     bestBefore: '6 months from packing',
     origin: 'India',
-    packer: 'Super Fresh Traders, New no 34, old no 12, Shanthi Nagar main 2nd Street, Adambakkam, Chennai - 600088'
+    packer: 'Super Fresh Traders, New no. 34, Old no. 12, Shanthi Nagar Main Road, 2nd Street, Adambakkam, Chennai - 600088'
   },
   {
     id: 'killu-vathal', name: 'Rice Fritters (Killu Vathal)', size: '250 g', shelf: 'Rice fryums',
@@ -45,7 +45,7 @@ const PRODUCTS = [
     nutrition: 'Energy 362 kcal, protein 7.4 g, carbohydrate 76.8 g, fat 0.6 g, sodium 110 mg',
     bestBefore: '12 months from packing',
     origin: 'India',
-    packer: 'Super Fresh Traders, New no 34, old no 12, Shanthi Nagar main 2nd Street, Adambakkam, Chennai - 600088'
+    packer: 'Super Fresh Traders, New no. 34, Old no. 12, Shanthi Nagar Main Road, 2nd Street, Adambakkam, Chennai - 600088'
   },
   {
     id: 'rice-fryums', name: 'Rice Fryums', size: '250 g', shelf: 'Rice fryums',
@@ -58,6 +58,6 @@ const PRODUCTS = [
     nutrition: 'Energy 362 kcal, protein 7.4 g, carbohydrate 76.8 g, fat 0.6 g, sodium 110 mg',
     bestBefore: '12 months from packing',
     origin: 'India',
-    packer: 'Super Fresh Traders, New no 34, old no 12, Shanthi Nagar main 2nd Street, Adambakkam, Chennai - 600088'
+    packer: 'Super Fresh Traders, New no. 34, Old no. 12, Shanthi Nagar Main Road, 2nd Street, Adambakkam, Chennai - 600088'
   }
 ];
