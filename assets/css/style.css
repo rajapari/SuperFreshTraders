@@ -199,6 +199,15 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid #A3121F}
   .card .buy .add,.card .buy .stepper{width:100%;justify-content:space-between}
 }
 
+/* Delivery, returns and privacy */
+.policy{padding-block:clamp(40px,5vw,72px) clamp(56px,8vw,112px)}
+.policy h1{font-size:clamp(40px,5.4vw,72px);margin-bottom:24px}
+.policy h2{font-size:28px;margin:44px 0 12px}
+.policy p+p{margin-top:14px}
+.policy ul,.policy ol{margin:0;padding-left:1.3em;max-width:52ch;display:grid;gap:8px}
+.policy ul+p{margin-top:14px}
+.policy .ask{margin-block:44px 32px}
+
 /* Owner analytics page */
 .figures strong{display:block;font:700 56px/1.1 var(--display)}
 .figures>div{border-top:2px solid var(--ink);padding-top:16px}

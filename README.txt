@@ -17,6 +17,8 @@ Pages
   product.html     One product (opens from the products page)
   offers.html      Offers and promotions
   wholesale.html   Trade enquiries, about and contact
+  delivery.html, returns.html, privacy.html
+                   Your promises to customers. Change them if your rules change
   dashboard.html   Owner sign in and dashboard. Linked at the bottom of every page
   owner/           For you only: product-details.xlsx (everything on your Flipkart
                    listings) and an analytics example with made-up figures.
